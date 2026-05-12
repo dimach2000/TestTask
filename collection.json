@@ -1,0 +1,593 @@
+{
+  "info": {
+    "_postman_id": "7e60d967-7aef-4b60-9902-87960d4c21e1",
+    "name": "Exclusive Resorts - Submit Form API",
+    "description": "Postman coverage for the /submit-form/ endpoint captured from the inquiry form network request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "API-01 POST with all valid fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "accept",
+            "value": "*/*"
+          },
+          {
+            "key": "content-type",
+            "value": "application/x-www-form-urlencoded"
+          },
+          {
+            "key": "origin",
+            "value": "{{base_url}}"
+          },
+          {
+            "key": "referer",
+            "value": "{{base_url}}/inquire/"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "values",
+              "value": "Email=qa.candidate%2Bpostman%40example.com&Phone=%2B15551234567&FirstName=QA+Candidate&LastName=Postman&ZIP=12345&termsAgreement=true&FBID=00000000-0000-0000-0000-000000000000&GCLID=&msclkid=&C_SFDCLastCampaignID=&C_Page_URL={{base_url}}/inquire/&smsOptIn=&preferredTime=Morning&preferredDays=Monday-Friday&preferredContactType=Phone&Braze_Campaign_ID=&Referrer_URL=",
+              "type": "text"
+            },
+            {
+              "key": "form",
+              "value": "SHORT_FORM",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/submit-form/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "submit-form",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const maxResponseMs = Number(pm.environment.get('max_response_ms') || 2000);",
+              "",
+              "pm.test('Status code is 2xx', function () {",
+              "  pm.expect(pm.response.code).to.be.within(200, 299);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(maxResponseMs);",
+              "});",
+              "",
+              "pm.test('Success response has expected JSON shape', function () {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "  const json = pm.response.json();",
+              "  pm.expect(json).to.be.an('object');",
+              "  pm.expect(json).to.have.property('data');",
+              "  pm.expect(json.data).to.be.an('object');",
+              "  pm.expect(json.data).to.have.property('id');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-02 POST missing a required field",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "accept",
+            "value": "*/*"
+          },
+          {
+            "key": "content-type",
+            "value": "application/x-www-form-urlencoded"
+          },
+          {
+            "key": "origin",
+            "value": "{{base_url}}"
+          },
+          {
+            "key": "referer",
+            "value": "{{base_url}}/inquire/"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "values",
+              "value": "Phone=%2B15551234567&FirstName=QA+Candidate&LastName=Postman&ZIP=12345&termsAgreement=true&FBID=00000000-0000-0000-0000-000000000000&GCLID=&msclkid=&C_SFDCLastCampaignID=&C_Page_URL={{base_url}}/inquire/&smsOptIn=&preferredTime=Morning&preferredDays=Monday-Friday&preferredContactType=Phone&Braze_Campaign_ID=&Referrer_URL=",
+              "type": "text"
+            },
+            {
+              "key": "form",
+              "value": "SHORT_FORM",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/submit-form/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "submit-form",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const maxResponseMs = Number(pm.environment.get('max_response_ms') || 2000);",
+              "",
+              "pm.test('Status code is 4xx', function () {",
+              "  pm.expect(pm.response.code).to.be.within(400, 499);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(maxResponseMs);",
+              "});",
+              "",
+              "pm.test('Response includes validation details for email', function () {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "  const responseText = pm.response.text().toLowerCase();",
+              "  pm.expect(responseText).to.include('email');",
+              "  pm.expect(responseText).to.match(/error|invalid|required|validation/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-03 POST with malformed email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "accept",
+            "value": "*/*"
+          },
+          {
+            "key": "content-type",
+            "value": "application/x-www-form-urlencoded"
+          },
+          {
+            "key": "origin",
+            "value": "{{base_url}}"
+          },
+          {
+            "key": "referer",
+            "value": "{{base_url}}/inquire/"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "values",
+              "value": "Email=not-an-email&Phone=%2B15551234567&FirstName=QA+Candidate&LastName=Postman&ZIP=12345&termsAgreement=true&FBID=00000000-0000-0000-0000-000000000000&GCLID=&msclkid=&C_SFDCLastCampaignID=&C_Page_URL={{base_url}}/inquire/&smsOptIn=&preferredTime=Morning&preferredDays=Monday-Friday&preferredContactType=Phone&Braze_Campaign_ID=&Referrer_URL=",
+              "type": "text"
+            },
+            {
+              "key": "form",
+              "value": "SHORT_FORM",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/submit-form/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "submit-form",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const maxResponseMs = Number(pm.environment.get('max_response_ms') || 2000);",
+              "",
+              "pm.test('Status code is 4xx', function () {",
+              "  pm.expect(pm.response.code).to.be.within(400, 499);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(maxResponseMs);",
+              "});",
+              "",
+              "pm.test('Response includes email validation error', function () {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "  const responseText = pm.response.text().toLowerCase();",
+              "  pm.expect(responseText).to.include('email');",
+              "  pm.expect(responseText).to.match(/error|invalid|required|validation/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-04 POST without consent flag",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "accept",
+            "value": "*/*"
+          },
+          {
+            "key": "content-type",
+            "value": "application/x-www-form-urlencoded"
+          },
+          {
+            "key": "origin",
+            "value": "{{base_url}}"
+          },
+          {
+            "key": "referer",
+            "value": "{{base_url}}/inquire/"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "values",
+              "value": "Email=qa.candidate%2Bpostman%40example.com&Phone=%2B15551234567&FirstName=QA+Candidate&LastName=Postman&ZIP=12345&FBID=00000000-0000-0000-0000-000000000000&GCLID=&msclkid=&C_SFDCLastCampaignID=&C_Page_URL={{base_url}}/inquire/&smsOptIn=&preferredTime=Morning&preferredDays=Monday-Friday&preferredContactType=Phone&Braze_Campaign_ID=&Referrer_URL=",
+              "type": "text"
+            },
+            {
+              "key": "form",
+              "value": "SHORT_FORM",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/submit-form/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "submit-form",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const maxResponseMs = Number(pm.environment.get('max_response_ms') || 2000);",
+              "",
+              "pm.test('Status code is 4xx', function () {",
+              "  pm.expect(pm.response.code).to.be.within(400, 499);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(maxResponseMs);",
+              "});",
+              "",
+              "pm.test('Response includes consent validation error', function () {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "  const responseText = pm.response.text().toLowerCase();",
+              "  pm.expect(responseText).to.match(/terms|agreement|consent|required|validation|error/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-05 POST with SQL-injection payload in name",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "accept",
+            "value": "*/*"
+          },
+          {
+            "key": "content-type",
+            "value": "application/x-www-form-urlencoded"
+          },
+          {
+            "key": "origin",
+            "value": "{{base_url}}"
+          },
+          {
+            "key": "referer",
+            "value": "{{base_url}}/inquire/"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "values",
+              "value": "Email=qa.candidate%2Bpostman%40example.com&Phone=%2B15551234567&FirstName=QA%27%29%3B+DROP+TABLE+leads%3B--&LastName=Postman&ZIP=12345&termsAgreement=true&FBID=00000000-0000-0000-0000-000000000000&GCLID=&msclkid=&C_SFDCLastCampaignID=&C_Page_URL={{base_url}}/inquire/&smsOptIn=&preferredTime=Morning&preferredDays=Monday-Friday&preferredContactType=Phone&Braze_Campaign_ID=&Referrer_URL=",
+              "type": "text"
+            },
+            {
+              "key": "form",
+              "value": "SHORT_FORM",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/submit-form/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "submit-form",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const maxResponseMs = Number(pm.environment.get('max_response_ms') || 2000);",
+              "const responseText = pm.response.text();",
+              "",
+              "pm.test('Status code is not 5xx', function () {",
+              "  pm.expect(pm.response.code).to.be.below(500);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(maxResponseMs);",
+              "});",
+              "",
+              "pm.test('Database error details are not exposed', function () {",
+              "  pm.expect(responseText).to.not.match(/sql syntax|database error|mysql|postgres|sqlite|stack trace|exception/i);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-06 GET on the submit endpoint",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "accept",
+            "value": "*/*"
+          },
+          {
+            "key": "referer",
+            "value": "{{base_url}}/inquire/"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/submit-form/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "submit-form",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const maxResponseMs = Number(pm.environment.get('max_response_ms') || 2000);",
+              "",
+              "pm.test('Status code is 405', function () {",
+              "  pm.response.to.have.status(405);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(maxResponseMs);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-07 Response time p95 over 10 calls",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "accept",
+            "value": "*/*"
+          },
+          {
+            "key": "content-type",
+            "value": "application/x-www-form-urlencoded"
+          },
+          {
+            "key": "origin",
+            "value": "{{base_url}}"
+          },
+          {
+            "key": "referer",
+            "value": "{{base_url}}/inquire/"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "values",
+              "value": "Email=qa.candidate%2Bpostman%40example.com&Phone=%2B15551234567&FirstName=QA+Candidate&LastName=Postman&ZIP=12345&termsAgreement=true&FBID=00000000-0000-0000-0000-000000000000&GCLID=&msclkid=&C_SFDCLastCampaignID=&C_Page_URL={{base_url}}/inquire/&smsOptIn=&preferredTime=Morning&preferredDays=Monday-Friday&preferredContactType=Phone&Braze_Campaign_ID=&Referrer_URL=",
+              "type": "text"
+            },
+            {
+              "key": "form",
+              "value": "SHORT_FORM",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/submit-form/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "submit-form",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const maxResponseMs = Number(pm.environment.get('max_response_ms') || 2000);",
+              "const totalRuns = Number(pm.environment.get('performance_iterations') || 10);",
+              "const variableName = 'api07_response_times';",
+              "const times = JSON.parse(pm.collectionVariables.get(variableName) || '[]');",
+              "",
+              "times.push(pm.response.responseTime);",
+              "pm.collectionVariables.set(variableName, JSON.stringify(times));",
+              "",
+              "pm.test('Status code is 2xx', function () {",
+              "  pm.expect(pm.response.code).to.be.within(200, 299);",
+              "});",
+              "",
+              "pm.test('Current response time is acceptable', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(maxResponseMs);",
+              "});",
+              "",
+              "if (times.length < totalRuns) {",
+              "  postman.setNextRequest(pm.info.requestName);",
+              "} else {",
+              "  const sortedTimes = times.slice().sort((a, b) => a - b);",
+              "  const p95Index = Math.ceil(sortedTimes.length * 0.95) - 1;",
+              "  const p95 = sortedTimes[p95Index];",
+              "",
+              "  pm.test('p95 response time is acceptable', function () {",
+              "    pm.expect(p95).to.be.below(maxResponseMs);",
+              "  });",
+              "",
+              "  pm.collectionVariables.unset(variableName);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-08 Response shape matches contract",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "accept",
+            "value": "*/*"
+          },
+          {
+            "key": "content-type",
+            "value": "application/x-www-form-urlencoded"
+          },
+          {
+            "key": "origin",
+            "value": "{{base_url}}"
+          },
+          {
+            "key": "referer",
+            "value": "{{base_url}}/inquire/"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "values",
+              "value": "Email=qa.candidate%2Bpostman%40example.com&Phone=%2B15551234567&FirstName=QA+Candidate&LastName=Postman&ZIP=12345&termsAgreement=true&FBID=00000000-0000-0000-0000-000000000000&GCLID=&msclkid=&C_SFDCLastCampaignID=&C_Page_URL={{base_url}}/inquire/&smsOptIn=&preferredTime=Morning&preferredDays=Monday-Friday&preferredContactType=Phone&Braze_Campaign_ID=&Referrer_URL=",
+              "type": "text"
+            },
+            {
+              "key": "form",
+              "value": "SHORT_FORM",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/submit-form/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "submit-form",
+            ""
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const maxResponseMs = Number(pm.environment.get('max_response_ms') || 2000);",
+              "",
+              "pm.test('Status code is 2xx', function () {",
+              "  pm.expect(pm.response.code).to.be.within(200, 299);",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(maxResponseMs);",
+              "});",
+              "",
+              "pm.test('Response matches success contract', function () {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "  const json = pm.response.json();",
+              "  pm.expect(json).to.be.an('object');",
+              "  pm.expect(json.data).to.be.an('object');",
+              "  pm.expect(json.data.id).to.exist;",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
